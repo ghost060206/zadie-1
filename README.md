@@ -1,300 +1,166 @@
-…:
-import java.util.*;
+// 1. Интерфейс для арифметических операций
+interface ArithmeticOperations {
+    // Сложение
+    ArithmeticOperations add(ArithmeticOperations other);
+    
+    // Вычитание
+    ArithmeticOperations subtract(ArithmeticOperations other);
+    
+    // Умножение
+    ArithmeticOperations multiply(ArithmeticOperations other);
+    
+    // Деление
+    ArithmeticOperations divide(ArithmeticOperations other);
+    
+    // Строковое представление
+    String toString();
+}
 
-public class Student implements Comparator<Student> {
-    // Приватные поля класса
-    private String fio, adress, fakulty;
-    private int kurs;
-    private int[] marks;
+// 2. Класс для комплексных чисел
+class Complex implements ArithmeticOperations {
+    private double real; // действительная часть
+    private double imaginary; // мнимая часть
     
-    // Конструктор с параметрами
-    public Student(String fio, String adress, String fakulty, int kurs, int[] marks) {
-        this.fio = fio;
-        this.adress = adress;
-        this.fakulty = fakulty;
-        this.kurs = kurs;
-        this.marks = marks;
+    public Complex(double real, double imaginary) {
+        this.real = real;
+        this.imaginary = imaginary;
     }
     
-    // Конструктор по умолчанию
-    public Student() {
-        fio = "Иванов";
-        adress = "Краснодар";
-        fakulty = "ФКТиПМ";
-        kurs = 2;
-        marks = new int[5];
-        for (int i = 0; i < 5; i++) 
-            marks[i] = 3;
+    @Override
+    public ArithmeticOperations add(ArithmeticOperations other) {
+        Complex c = (Complex) other;
+        return new Complex(this.real + c.real, this.imaginary + c.imaginary);
     }
     
-    // Геттеры
-    public String getFio() { return fio; }
-    public int getKurs() { return kurs; }
-    public String getAdress() { return adress; }
-    public String getFakulty() { return fakulty; }
-    public int[] getMarks() { return marks; }
-    
-    // Сеттеры
-    public void setFio(String fio) { this.fio = fio; }
-    public void setAdress(String adress) { this.adress = adress; }
-    public void setFakulty(String fakulty) { this.fakulty = fakulty; }
-    public void setKurs(int kurs) { this.kurs = kurs; }
-    public void setMarks(int[] marks) { this.marks = marks; }
-    
-    // Метод для вычисления среднего балла
-    public double sr() {
-        double s = 0;
-        for (int i = 0; i < marks.length; i++)
-            s += marks[i];
-        return s / marks.length;
+    @Override
+    public ArithmeticOperations subtract(ArithmeticOperations other) {
+        Complex c = (Complex) other;
+        return new Complex(this.real - c.real, this.imaginary - c.imaginary);
     }
     
-    // Метод для преобразования объекта в строку
+    @Override
+    public ArithmeticOperations multiply(ArithmeticOperations other) {
+        Complex c = (Complex) other;
+        double newReal = this.real * c.real - this.imaginary * c.imaginary;
+        double newImag = this.real * c.imaginary + this.imaginary * c.real;
+        return new Complex(newReal, newImag);
+    }
+    
+    @Override
+    public ArithmeticOperations divide(ArithmeticOperations other) {
+        Complex c = (Complex) other;
+        double denominator = c.real * c.real + c.imaginary * c.imaginary;
+        double newReal = (this.real * c.real + this.imaginary * c.imaginary) / denominator;
+        double newImag = (this.imaginary * c.real - this.real * c.imaginary) / denominator;
+        return new Complex(newReal, newImag);
+    }
+    
+    @Override
     public String toString() {
-        String s = " ";
-        for (int i = 0; i < marks.length; i++) {
-            s += String.valueOf(marks[i]);
-            s += " ";
-        }
-        return "Студент " + fio + 
-               "\n Адрес " + adress + 
-               "\n Факультет " + fakulty + 
-               "\n Курс " + kurs + 
-               "\n Оценки " + s + 
-               "\n Средний балл: " + String.format("%.2f", sr()) + "\n";
-    }
-    
-    // ПЕРВЫЙ ВАРИАНТ КОМПАРАТОРА - реализация интерфейса Comparator
-    public int compare(Student s1, Student s2) {
-        return s1.getKurs() - s2.getKurs();
-    }
-    
-    // ВТОРОЙ ВАРИАНТ - статические компараторы
-    
-    // Компаратор для сравнения по ФИО
-    public static Comparator<Student> NameComparator = new Comparator<Student>() {
-        public int compare(Student s1, Student s2) {
-            return s1.getFio().compareTo(s2.getFio());
-        }
-    };
-    
-    // Компаратор для сравнения по курсу
-    public static Comparator<Student> KursComparator = new Comparator<Student>() {
-        public int compare(Student s1, Student s2) {
-            return s1.getKurs() - s2.getKurs();
-        }
-    };
-    
-    // Компаратор для сравнения по среднему баллу
-    public static Comparator<Student> AverageComparator = new Comparator<Student>() {
-        public int compare(Student s1, Student s2) {
-            return Double.compare(s1.sr(), s2.sr());
-        }
-    };
-}
-
-import java.util.*;
-
-public class StudentGroup {
-    private ArrayList<Student> students;
-    
-    // Конструктор
-    public StudentGroup() {
-        students = new ArrayList<Student>();
-    }
-    
-    // Метод для добавления студента в группу
-    public void add(Student s) {
-        students.add(s);
-        System.out.println("Добавлен студент: " + s.getFio());
-    }
-    
-    // Метод для удаления студента по ФИО
-    public void del(String fio) {
-        int p = -1;
-        for (int i = 0; i < students.size(); i++)
-            if (fio.equalsIgnoreCase(students.get(i).getFio())) 
-                p = i;
-        
-        if (p > -1) {
-            String removedName = students.get(p).getFio();
-            students.remove(p);
-            System.out.println("Удалили студента: " + removedName);
+        if (imaginary >= 0) {
+            return real + " + " + imaginary + "i";
         } else {
-            System.out.println("Студент с ФИО '" + fio + "' не найден");
+            return real + " - " + Math.abs(imaginary) + "i";
         }
-    }
-    
-    // Метод для вывода всех студентов группы
-    public void print() {
-        if (students.isEmpty()) {
-            System.out.println("В группе нет студентов");
-            return;
-        }
-        
-        System.out.println("\n=== СПИСОК СТУДЕНТОВ (всего: " + students.size() + ") ===");
-        for (int i = 0; i < students.size(); i++) {
-            System.out.println((i + 1) + ". " + students.get(i).toString());
-        }
-    }
-    
-    // Метод для получения количества студентов
-    public int getSize() {
-        return students.size();
-    }
-    
-    // СОРТИРОВКИ С ИСПОЛЬЗОВАНИЕМ КОМПАРАТОРОВ
-    
-    // Сортировка по курсу (использует первый вариант компаратора)
-    public void sortByKurs() {
-        Student comparator = new Student();
-        students.sort(comparator);
-        System.out.println("Сортировка по курсу завершена");
-    }
-    
-    // Сортировка по ФИО (использует статический компаратор)
-    public void sortByFio() {
-        students.sort(Student.NameComparator);
-        System.out.println("Сортировка по ФИО завершена");
-    }
-    
-    // Сортировка по среднему баллу
-    public void sortByAverage() {
-        students.sort(Student.AverageComparator);
-        System.out.println("Сортировка по среднему баллу завершена");
-    }
-    
-    // Геттер для списка студентов (может пригодиться)
-    public ArrayList<Student> getStudents() {
-        return students;
     }
 }
 
-import java.util.*;
-
-public class StudentService {
-    private Scanner scanner;
+// 3. Класс для рациональных дробей
+class Rational implements ArithmeticOperations {
+    private int numerator; // числитель
+    private int denominator; // знаменатель
     
-    public StudentService() {
-        scanner = new Scanner(System.in);
-    }
-    
-    // Метод для создания студента с вводом данных с клавиатуры
-    public Student createStudentFromInput() {
-        System.out.println("\n=== ВВОД ДАННЫХ СТУДЕНТА ===");
-        
-        System.out.println("Введите фамилию:");
-        String fio = scanner.nextLine();
-        
-        System.out.println("Введите адрес:");
-        String adress = scanner.nextLine();
-        
-        System.out.println("Введите факультет:");
-        String fakulty = scanner.nextLine();
-        
-        System.out.println("Введите курс:");
-        int kurs = scanner.nextInt();
-        
-        System.out.println("Введите количество оценок:");
-        int k = scanner.nextInt();
-        
-        int[] marks = new int[k];
-        System.out.println("Введите " + k + " оценок:");
-        for (int i = 0; i < k; i++) {
-            marks[i] = scanner.nextInt();
+    public Rational(int numerator, int denominator) {
+        if (denominator == 0) {
+            throw new IllegalArgumentException("Знаменатель не может быть нулем");
         }
+        // Приводим к каноническому виду (сокращаем дробь)
+        int gcd = gcd(Math.abs(numerator), Math.abs(denominator));
+        this.numerator = numerator / gcd;
+        this.denominator = denominator / gcd;
         
-        // Очистка буфера
-        scanner.nextLine();
-        
-        return new Student(fio, adress, fakulty, kurs, marks);
-    }
-    
-    // Метод для заполнения группы студентами
-    public void fillGroup(StudentGroup group) {
-        System.out.println("Введите количество студентов для добавления:");
-        int n = scanner.nextInt();
-        scanner.nextLine(); // очистка буфера
-        
-        for (int j = 0; j < n; j++) {
-            System.out.println("\n--- Студент " + (j + 1) + " из " + n + " ---");
-            Student student = createStudentFromInput();
-            group.add(student);
+        // Убедимся, что знаменатель положительный
+        if (this.denominator < 0) {
+            this.numerator = -this.numerator;
+            this.denominator = -this.denominator;
         }
     }
     
-    // Метод для удаления студента
-    public void removeStudent(StudentGroup group) {
-        System.out.println("Введите ФИО студента для удаления:");
-        String fio = scanner.nextLine();
-        group.del(fio);
-    }
-    
-    // Метод для демонстрации сортировок
-    public void demonstrateSorting(StudentGroup group) {
-        if (group.getSize() == 0) {
-            System.out.println("Нет студентов для сортировки");
-            return;
+    // Вспомогательный метод для нахождения НОД (алгоритм Евклида)
+    private int gcd(int a, int b) {
+        while (b != 0) {
+            int temp = b;
+            b = a % b;
+            a = temp;
         }
-        
-        // Сортировка по курсу
-        System.out.println("\n--- Демонстрация сортировки по курсу ---");
-        group.sortByKurs();
-        group.print();
-        
-        // Сортировка по ФИО
-        System.out.println("\n--- Демонстрация сортировки по ФИО ---");
-        group.sortByFio();
-        group.print();
-        
-        // Сортировка по среднему баллу
-        System.out.println("\n--- Демонстрация сортировки по среднему баллу ---");
-        group.sortByAverage();
-        group.print();
+        return a;
     }
     
-    // Метод для закрытия Scanner
-    public void close() {
-        scanner.close();
+    @Override
+    public ArithmeticOperations add(ArithmeticOperations other) {
+        Rational r = (Rational) other;
+        int newNumerator = this.numerator * r.denominator + r.numerator * this.denominator;
+        int newDenominator = this.denominator * r.denominator;
+        return new Rational(newNumerator, newDenominator);
     }
     
-    // Геттер для Scanner (на случай если понадобится)
-    public Scanner getScanner() {
-        return scanner;
+    @Override
+    public ArithmeticOperations subtract(ArithmeticOperations other) {
+        Rational r = (Rational) other;
+        int newNumerator = this.numerator * r.denominator - r.numerator * this.denominator;
+        int newDenominator = this.denominator * r.denominator;
+        return new Rational(newNumerator, newDenominator);
+    }
+    
+    @Override
+    public ArithmeticOperations multiply(ArithmeticOperations other) {
+        Rational r = (Rational) other;
+        int newNumerator = this.numerator * r.numerator;
+        int newDenominator = this.denominator * r.denominator;
+        return new Rational(newNumerator, newDenominator);
+    }
+    
+    @Override
+    public ArithmeticOperations divide(ArithmeticOperations other) {
+        Rational r = (Rational) other;
+        if (r.numerator == 0) {
+            throw new ArithmeticException("Деление на ноль");
+        }
+        int newNumerator = this.numerator * r.denominator;
+        int newDenominator = this.denominator * r.numerator;
+        return new Rational(newNumerator, newDenominator);
+    }
+    
+    @Override
+    public String toString() {
+        return numerator + "/" + denominator;
     }
 }
 
+// 4. Пример использования
 public class Main {
     public static void main(String[] args) {
-        // Создаем объекты
-        StudentGroup group = new StudentGroup();
-        StudentService service = new StudentService();
+        // Пример с комплексными числами
+        System.out.println("Комплексные числа:");
+        Complex c1 = new Complex(3, 4);
+        Complex c2 = new Complex(1, 2);
         
-        System.out.println("=== ПРОГРАММА ДЛЯ РАБОТЫ СО СТУДЕНТАМИ ===");
-        System.out.println("Демонстрация работы компараторов\n");
+        System.out.println("c1 = " + c1);
+        System.out.println("c2 = " + c2);
+        System.out.println("c1 + c2 = " + c1.add(c2));
+        System.out.println("c1 - c2 = " + c1.subtract(c2));
+        System.out.println("c1 * c2 = " + c1.multiply(c2));
+        System.out.println("c1 / c2 = " + c1.divide(c2));
         
-        try {
-            // Заполняем группу студентами
-            service.fillGroup(group);
-            
-            // Выводим первоначальный список
-            System.out.println("\n--- Первоначальный список студентов ---");
-            group.print();
-            
-            // Удаляем студента
-            service.removeStudent(group);
-            
-            // Выводим список после удаления
-            System.out.println("\n--- Список после удаления ---");
-            group.print();
-            
-            // Демонстрируем различные сортировки
-            service.demonstrateSorting(group);
-            
-            System.out.println("\n=== ПРОГРАММА ЗАВЕРШЕНА ===");
-            
-        } finally {
-            service.close();
-        }
+        System.out.println("\nРациональные дроби:");
+        Rational r1 = new Rational(1, 2);
+        Rational r2 = new Rational(3, 4);
+        
+        System.out.println("r1 = " + r1);
+        System.out.println("r2 = " + r2);
+        System.out.println("r1 + r2 = " + r1.add(r2));
+        System.out.println("r1 - r2 = " + r1.subtract(r2));
+        System.out.println("r1 * r2 = " + r1.multiply(r2));
+        System.out.println("r1 / r2 = " + r1.divide(r2));
     }
 }
